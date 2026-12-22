@@ -151,11 +151,12 @@ function dayOff(work,date){return data.leaves.some(x=>x.work===work&&x.date===da
 function dShift(date){return !dayOff('遞酒分局',date)}
 function eventsFor(date){
  let a=[];
- const shifts=data.shifts.filter(x=>x.date===date).slice().sort((x,y)=>x.start.localeCompare(y.start));
- if(shifts.length){
-  // Keep the original shift records for accurate work-hour totals, but show split shifts as one span.
-  const start=shifts[0].start, end=shifts[shifts.length-1].end;
-  a.push({type:'shift',work:'奇化加',label:`奇化加 ${start}－${end}`,time:start});
+ // Keep every entered shift in storage for accurate work-hour totals, but show
+ // the day's split shifts as one continuous displayed span in the calendar.
+ const dayShifts=data.shifts.filter(x=>x.date===date).sort((x,y)=>x.start.localeCompare(y.start));
+ if(dayShifts.length){
+  const first=dayShifts[0],last=dayShifts[dayShifts.length-1];
+  a.push({type:'shift',work:'奇化加',label:`奇化加 ${first.start}－${last.end}`,time:first.start,segments:dayShifts});
  }
  if(dShift(date))a.push({type:'shift',work:'遞酒分局',label:'遞酒分局 23:00－隔日 04:00',time:'23:00'});
  data.leaves.filter(x=>x.date===date).forEach(x=>a.push({type:'leave',work:x.work,label:`${x.work} 休假`}));
