@@ -108,7 +108,8 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 </section>
 
 <section class="section view" id="view-stats">
- <div class="sectionhead"><h2>工時統計</h2></div><p class="muted">依目前已輸入的班次計算；遞酒分局依固定 23:00－04:00 排班並扣除休假。</p>
+ <div class="sectionhead"><h2>工時統計</h2></div><p class="muted">可選擇日期查看當日工時，也會顯示該月份累計工時。</p>
+ <div class="field"><label for="statsDate">選擇日期</label><input type="date" id="statsDate" onchange="renderStats()"></div>
  <div id="stats"></div>
  <div class="section" style="padding:12px;margin-top:14px;background:#ffffff08">
   <div class="sectionhead"><h2>資料備份與還原</h2><span class="tag">保存在此裝置</span></div>
@@ -199,8 +200,18 @@ function render(){
 function renderSelected(){let d=new Date(selected+'T12:00:00');$('selectedTitle').textContent=`${d.getMonth()+1}/${d.getDate()} 行程`;let ev=eventsFor(selected);$('selectedEvents').innerHTML=ev.length?ev.map(x=>`<div class="item"><span>${x.label}</span><span class="tag">${x.type==='leave'?'休假':x.type==='event'?'生活':'上班'}</span></div>`).join(''):'<div class="empty">這天還沒有紀錄</div>'}
 function renderToday(){let t=iso(today);$('todayDate').textContent=`${today.getFullYear()} 年 ${today.getMonth()+1} 月 ${today.getDate()} 日`;let k=eventsFor(t).filter(x=>x.work==='奇化加'&&x.type==='shift');$('todayK').textContent=dayOff('奇化加',t)?'休假':k.length?k.map(x=>x.label.replace('奇化加 ','')).join('、'):'尚未輸入班表';$('todayD').textContent=dayOff('遞酒分局',t)?'今日休假':'23:00－隔日 04:00';}
 function renderRecords(){let all=[...data.leaves.map(x=>({...x,label:`${x.date} · ${x.work} 休假`,kind:'leave'})),...data.shifts.map(x=>({...x,label:`${x.date} · 奇化加 ${x.start}－${x.end}`,kind:'shift'}))].sort((a,b)=>a.date.localeCompare(b.date));$('records').innerHTML=all.length?all.slice(-12).reverse().map(x=>`<div class="item"><span>${x.label}</span><button class="btn secondary small" onclick="removeRecord('${x.kind}','${x.date}','${x.work||''}')">刪除</button></div>`).join(''):'<div class="empty">尚未輸入班表或休假</div>'}
-function renderStats(){let prefix=`${viewYear}-${String(viewMonth+1).padStart(2,'0')}`;let k=data.shifts.filter(x=>x.date.startsWith(prefix)).reduce((s,x)=>s+duration(x.start,x.end),0);let d=0;for(let i=1;i<=new Date(viewYear,viewMonth+1,0).getDate();i++){let date=`${prefix}-${String(i).padStart(2,'0')}`;if(dShift(date))d+=5}
-$('stats').innerHTML=`<div class="todaylist"><div class="job"><b>奇化加</b><small>${k.toFixed(1)} 小時（已輸入班次）</small></div><div class="job"><b>遞酒分局</b><small>${d} 小時（固定班別扣休假）</small></div></div><p class="muted">總計 ${(k+d).toFixed(1)} 小時。請先輸入完整班表，統計才會完整。</p>`}
+function renderStats(){
+ const dateInput=$('statsDate');
+ if(dateInput&&!dateInput.value)dateInput.value=selected||iso(today);
+ const day=dateInput?.value||selected||iso(today);
+ const dayK=data.shifts.filter(x=>x.date===day).reduce((s,x)=>s+duration(x.start,x.end),0);
+ const dayD=dShift(day)?5:0;
+ const prefix=day.slice(0,7);
+ const monthK=data.shifts.filter(x=>x.date.startsWith(prefix)).reduce((s,x)=>s+duration(x.start,x.end),0);
+ let monthD=0;const [yy,mm]=prefix.split('-').map(Number);
+ for(let i=1;i<=new Date(yy,mm,0).getDate();i++){const dt=`${prefix}-${String(i).padStart(2,'0')}`;if(dShift(dt))monthD+=5;}
+ $('stats').innerHTML=`<h3>${day} 當日工時</h3><div class="todaylist"><div class="job"><b>奇化加</b><small>${dayK.toFixed(1)} 小時</small></div><div class="job"><b>遞酒分局</b><small>${dayD} 小時</small></div></div><p class="muted">當日合計 ${(dayK+dayD).toFixed(1)} 小時</p><hr><h3>${prefix} 月累計</h3><div class="todaylist"><div class="job"><b>奇化加</b><small>${monthK.toFixed(1)} 小時</small></div><div class="job"><b>遞酒分局</b><small>${monthD} 小時</small></div></div><p class="muted">本月合計 ${(monthK+monthD).toFixed(1)} 小時。請先輸入完整班表，統計才會完整。</p>`;
+}
 function duration(a,b){let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),m=bh*60+bm-(ah*60+am);if(m<0)m+=1440;return m/60}
 function selectDay(d){selected=d;render()}
 function moveMonth(n){viewMonth+=n;if(viewMonth<0){viewMonth=11;viewYear--}if(viewMonth>11){viewMonth=0;viewYear++}render()}
