@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#302a43">
+<link rel="manifest" href="manifest.webmanifest">
+<title>GZ Calendar</title>
+<style>
+:root{--bg:#171522;--panel:#262238;--panel2:#342d49;--ink:#f7f1ff;--muted:#bdb2ce;--accent:#c8a7ef;--accent2:#e9b8d4;--blue:#6cb9f5;--orange:#f3a66b;--line:#49415e}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 10% 0%,var(--panel2),var(--bg) 55%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100vh}
+.app{max-width:720px;margin:auto;padding:18px 15px 100px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:25px;font-weight:850;letter-spacing:.3px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.pill{border:1px solid var(--line);padding:7px 11px;border-radius:20px;color:var(--muted);font-size:12px}
+.hero{margin:20px 0 14px;padding:18px;border-radius:24px;background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);box-shadow:0 12px 35px #0003}
+.hero h1{font-size:26px;margin:0 0 4px}.hero p{color:var(--muted);font-size:13px;margin:0}
+.todaylist{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.job{padding:12px;border-radius:15px;background:#ffffff0b;border:1px solid #ffffff12}.job b{display:block;font-size:14px}.job small{color:var(--muted);display:block;margin-top:6px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.blue{background:var(--blue)}.orange{background:var(--orange)}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:15px;margin-top:14px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.sectionhead h2{font-size:17px;margin:0}.btn{border:0;border-radius:13px;padding:10px 13px;background:var(--accent);color:#241b31;font-weight:750;font-size:13px;cursor:pointer}.btn.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}.btn.small{padding:7px 10px;font-size:12px}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin:7px 0 12px}.monthnav strong{font-size:20px}.week,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.week div{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}.day{min-height:62px;border-radius:12px;background:#ffffff08;border:1px solid transparent;padding:6px 4px;font-size:12px;position:relative;cursor:pointer}.day.out{opacity:.28}.day.selected{border-color:var(--accent);background:#ffffff13}.day .num{font-weight:700}.marks{display:flex;gap:3px;margin-top:7px;flex-wrap:wrap}.mark{height:5px;width:15px;border-radius:5px}.mark.leave{background:#b9e5a8}.mark.personal{background:#d5b5f5}.daynote{font-size:9px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input,select,textarea{width:100%;background:#171522;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;font-size:14px}input[type=file]{padding:8px}input[type=color]{height:44px;padding:4px}
+.list{display:grid;gap:8px}.item{padding:11px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff10;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}.muted{color:var(--muted);font-size:12px}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#ffffff12;color:var(--muted)}.tabs{position:fixed;bottom:0;left:0;right:0;background:#171522ee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:7px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:4}.tabs button{background:transparent;border:0;color:var(--muted);font-size:11px;padding:7px 10px;border-radius:12px}.tabs button.active{background:var(--panel2);color:var(--ink)}
+.view{display:none}.view.active{display:block}.themegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.theme{border:1px solid var(--line);border-radius:15px;padding:12px;background:#ffffff08;text-align:left;color:var(--ink);cursor:pointer}.swatch{height:28px;border-radius:9px;margin-bottom:8px}.theme strong{font-size:13px}.theme small{display:block;color:var(--muted);margin-top:3px}
+.notice{background:#6b4b22;color:#ffe4bd;border-radius:12px;padding:11px;font-size:12px;line-height:1.55;margin-top:10px}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);width:min(92vw,440px);padding:18px}dialog::backdrop{background:#0009}.close{float:right;background:transparent;color:var(--ink);border:0;font-size:20px}
+@media(min-width:600px){.app{padding-top:28px}.day{min-height:78px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">GZ Calendar ✦</div><div class="sub">MY WORK · MY LIFE</div></div><span class="pill" id="themeLabel">Cat Mode</span></header>
+
+<section class="hero">
+  <h1 id="todayTitle">今天的安排</h1><p id="todayDate"></p>
+  <div class="todaylist">
+    <div class="job"><b><span class="dot blue"></span>奇化加</b><small id="todayK">尚未輸入班表</small></div>
+    <div class="job"><b><span class="dot orange"></span>遞酒分局</b><small id="todayD">23:00－隔日 04:00（若非休假）</small></div>
+  </div>
+</section>
+
+<section class="section view active" id="view-calendar">
+ <div class="sectionhead"><h2>月曆總覽</h2><button class="btn small" onclick="openEvent()">＋ 新增行程</button></div>
+ <div class="monthnav"><button class="btn secondary small" onclick="moveMonth(-1)">‹</button><strong id="monthTitle"></strong><button class="btn secondary small" onclick="moveMonth(1)">›</button></div>
+ <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+ <div class="calendar" id="calendar"></div>
+ <div class="legend"><span><i style="background:var(--blue)"></i>奇化加上班</span><span><i style="background:var(--orange)"></i>遞酒分局上班</span><span><i style="background:#b9e5a8"></i>休假</span><span><i style="background:#d5b5f5"></i>個人行程</span></div>
+ <div class="section" style="padding:12px;margin-top:14px;background:#ffffff06"><b id="selectedTitle">選擇日期</b><div id="selectedEvents" class="list" style="margin-top:9px"></div></div>
+</section>
+
+<section class="section view" id="view-input">
+ <div class="sectionhead"><h2>班表與休假</h2></div>
+ <div class="field"><label>選擇要管理的工作</label><select id="work" onchange="renderLeavePicker()"><option value="奇化加">奇化加（休假表辨識：黃冠中）</option><option value="遞酒分局">遞酒分局（休假表辨識：Jimmy）</option></select></div>
+ <div class="field"><label>休假表照片（依工作辨識指定姓名）</label><input type="file" id="leavePhoto" accept="image/*" onchange="previewLeavePhoto(event)"></div>
+ <div class="muted" id="recognitionTarget">奇化加：只擷取姓名「黃冠中」對應的休假日期。</div>
+ <img id="leavePhotoPreview" style="display:none;width:100%;border-radius:14px;margin-top:8px" alt="休假表照片預覽">
+ <div class="notice">照片辨識引擎尚待接入。正式辨識時，奇化加只匹配「黃冠中」，遞酒分局只匹配「Jimmy」；匯入前會先讓你核對日期，不會直接寫入。</div>
+ <div class="section" style="padding:12px;margin-top:14px;background:#ffffff06">
+  <div class="sectionhead"><h2>點選日期管理休假</h2><span class="tag">點一下休假・再點取消</span></div>
+  <div class="monthnav"><button class="btn secondary small" onclick="leaveMonth(-1)">‹</button><strong id="leaveMonthTitle"></strong><button class="btn secondary small" onclick="leaveMonth(1)">›</button></div>
+  <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+  <div class="calendar" id="leaveCalendar"></div>
+  <p class="muted">選擇工作後，點日期一次即可標記休假；再次點同一天即可取消。綠色標記代表該工作休假。</p>
+ </div>
+ <div class="field" style="margin-top:20px"><label>奇化加每週班表：手動新增一筆班次</label><input type="date" id="shiftDate"></div>
+ <div class="row"><div class="field"><label>上班</label><input type="time" id="shiftStart" value="11:00"></div><div class="field"><label>下班</label><input type="time" id="shiftEnd" value="21:00"></div></div>
+ <button class="btn" onclick="addShift()">＋ 新增奇化加班次</button>
+ <div class="notice">照片匯入區目前先提供選檔與預覽；真正的 OCR 辨識引擎尚未接入。辨識完成前不會自動寫入班表。</div>
+ <div class="field"><label>上傳班表照片（目前預覽功能）</label><input type="file" id="photo" accept="image/*" onchange="previewPhoto(event)"></div>
+ <img id="photoPreview" style="display:none;width:100%;border-radius:14px;margin-top:8px" alt="班表照片預覽">
+ <div id="records" class="list" style="margin-top:14px"></div>
+</section>
+
+<section class="section view" id="view-themes">
+ <div class="sectionhead"><h2>主題衣櫃</h2><span class="tag">一鍵換裝</span></div>
+ <div class="themegrid">
+  <button class="theme" onclick="setTheme('cat')"><div class="swatch" style="background:linear-gradient(120deg,#f7d8e9,#b8a9df)"></div><strong>🐈 Cat Mode</strong><small>奶油粉紫・療癒感</small></button>
+  <button class="theme" onclick="setTheme('svt')"><div class="swatch" style="background:linear-gradient(120deg,#1d355c,#e7a8c9)"></div><strong>💎 SEVENTEEN Mode</strong><small>鑽石藍・舞台粉</small></button>
+  <button class="theme" onclick="setTheme('rainie')"><div class="swatch" style="background:linear-gradient(120deg,#392b36,#bd8f9f)"></div><strong>🌹 Rainie Mode</strong><small>玫瑰灰粉・都會時尚</small></button>
+  <button class="theme" onclick="setTheme('jolin')"><div class="swatch" style="background:linear-gradient(120deg,#151525,#8d35aa)"></div><strong>⚡ 謝金燕 Mode</strong><small>霓虹紫・電音華麗</small></button>
+ </div>
+ <div class="section" style="padding:12px;margin-top:14px;background:#ffffff06"><b>自訂背景色</b><div class="row" style="align-items:end"><div class="field"><label>背景顏色</label><input type="color" id="customBg" value="#171522"></div><div class="field"><label>重點顏色</label><input type="color" id="customAccent" value="#c8a7ef"></div><div class="field"><button class="btn" onclick="customTheme()">套用</button></div></div></div>
+ <p class="muted">主題會改變整體配色；未來可再加入你上傳的照片、桌布、貼紙與自訂字體。</p>
+</section>
+
+<section class="section view" id="view-stats">
+ <div class="sectionhead"><h2>工時統計</h2></div><p class="muted">依目前已輸入的班次計算；遞酒分局依固定 23:00－04:00 排班並扣除休假。</p>
+ <div id="stats"></div>
+</section>
+</div>
+<nav class="tabs">
+<button class="active" data-view="calendar" onclick="showView('calendar',this)">▦ 月曆</button>
+<button data-view="input" onclick="showView('input',this)">＋ 班表</button>
+<button data-view="themes" onclick="showView('themes',this)">✧ 主題</button>
+<button data-view="stats" onclick="showView('stats',this)">▤ 統計</button>
+</nav>
+
+<dialog id="eventDialog">
+<button class="close" onclick="eventDialog.close()">×</button><h3>新增個人行程</h3>
+<div class="field"><label>日期</label><input type="date" id="eventDate"></div>
+<div class="field"><label>行程名稱</label><input id="eventName" placeholder="例如：聚餐、旅遊、約會"></div>
+<div class="row"><div class="field"><label>開始</label><input type="time" id="eventStart"></div><div class="field"><label>結束</label><input type="time" id="eventEnd"></div></div>
+<button class="btn" onclick="saveEvent()">儲存行程</button>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date(); let viewYear=today.getFullYear(),viewMonth=today.getMonth(),selected=iso(today);
+let data=JSON.parse(localStorage.getItem('gzcal-data')||'{"leaves":[],"shifts":[],"events":[]}');
+const themes={
+ cat:{bg:'#171522',panel:'#262238',panel2:'#342d49',ink:'#f7f1ff',muted:'#bdb2ce',accent:'#c8a7ef',label:'Cat Mode'},
+ svt:{bg:'#101b31',panel:'#1b2c49',panel2:'#29466e',ink:'#f4f6ff',muted:'#aabbd6',accent:'#e9a9ce',label:'SEVENTEEN Mode'},
+ rainie:{bg:'#211b20',panel:'#34282f',panel2:'#51404a',ink:'#fff4f5',muted:'#cbb8be',accent:'#d7a0ad',label:'Rainie Mode'},
+ jolin:{bg:'#100d1b',panel:'#21152e',panel2:'#432052',ink:'#fff4ff',muted:'#c9b1d7',accent:'#df62ef',label:'謝金燕 Mode'}
+};
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function save(){localStorage.setItem('gzcal-data',JSON.stringify(data));render()}
+function dayOff(work,date){return data.leaves.some(x=>x.work===work&&x.date===date)}
+function dShift(date){return !dayOff('遞酒分局',date)}
+function eventsFor(date){
+ let a=[];
+ data.shifts.filter(x=>x.date===date).forEach(x=>a.push({type:'shift',work:'奇化加',label:`奇化加 ${x.start}－${x.end}`,time:x.start}));
+ if(dShift(date))a.push({type:'shift',work:'遞酒分局',label:'遞酒分局 23:00－隔日 04:00',time:'23:00'});
+ data.leaves.filter(x=>x.date===date).forEach(x=>a.push({type:'leave',work:x.work,label:`${x.work} 休假`}));
+ data.events.filter(x=>x.date===date).forEach(x=>a.push({type:'event',label:x.name+(x.start?' '+x.start:'')}));
+ return a;
+}
+
+function renderLeavePicker(){
+ const work=$('work').value;
+ $('recognitionTarget').textContent=work==='奇化加'?'奇化加：只擷取姓名「黃冠中」對應的休假日期。':'遞酒分局：只擷取姓名「Jimmy」對應的休假日期。';
+ renderLeaveCalendar();
+}
+function renderLeaveCalendar(){
+ const work=$('work').value,first=new Date(leaveYear,leaveMonthNum,1),start=new Date(leaveYear,leaveMonthNum,1-first.getDay());
+ $('leaveMonthTitle').textContent=`${leaveYear} 年 ${leaveMonthNum+1} 月`;
+ let out='';
+ for(let i=0;i<42;i++){
+  let d=new Date(start);d.setDate(start.getDate()+i);let key=iso(d),inMonth=d.getMonth()===leaveMonthNum,off=dayOff(work,key);
+  out+=`<div class="day ${inMonth?'':'out'} ${off?'selected':''}" role="button" aria-label="${key}${off?' 已休假':''}" onclick="toggleLeave('${key}')"><div class="num">${d.getDate()}</div><div class="marks">${off?'<i class="mark leave"></i>':''}</div>${off?'<div class="daynote">休假</div>':''}</div>`;
+ }
+ $('leaveCalendar').innerHTML=out;
+}
+function leaveMonth(n){leaveMonthNum+=n;if(leaveMonthNum<0){leaveMonthNum=11;leaveYear--}if(leaveMonthNum>11){leaveMonthNum=0;leaveYear++}renderLeaveCalendar()}
+function toggleLeave(date){
+ const work=$('work').value,exists=dayOff(work,date);
+ if(exists){data.leaves=data.leaves.filter(x=>!(x.work===work&&x.date===date));}
+ else{data.leaves.push({date,work});}
+ selected=date;save();renderLeaveCalendar();
+}
+function previewLeavePhoto(e){const f=e.target.files[0];if(!f)return;const img=$('leavePhotoPreview');img.src=URL.createObjectURL(f);img.style.display='block'}
+
+function render(){
+ $('monthTitle').textContent=`${viewYear} 年 ${viewMonth+1} 月`;
+ const first=new Date(viewYear,viewMonth,1),start=new Date(viewYear,viewMonth,1-first.getDay());
+ let out='';
+ for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let key=iso(d),ev=eventsFor(key),inMonth=d.getMonth()===viewMonth;
+ let marks='';if(ev.some(x=>x.work==='奇化加'&&x.type==='shift'))marks+='<i class="mark" style="background:var(--blue)"></i>';
+ if(ev.some(x=>x.work==='遞酒分局'&&x.type==='shift'))marks+='<i class="mark" style="background:var(--orange)"></i>';
+ if(ev.some(x=>x.type==='leave'))marks+='<i class="mark leave"></i>';if(ev.some(x=>x.type==='event'))marks+='<i class="mark personal"></i>';
+ out+=`<div class="day ${inMonth?'':'out'} ${key===selected?'selected':''}" onclick="selectDay('${key}')"><div class="num">${d.getDate()}</div><div class="marks">${marks}</div></div>`;
+ }
+ $('calendar').innerHTML=out;renderSelected();renderToday();renderRecords();renderStats();renderLeaveCalendar();
+}
+function renderSelected(){let d=new Date(selected+'T12:00:00');$('selectedTitle').textContent=`${d.getMonth()+1}/${d.getDate()} 行程`;let ev=eventsFor(selected);$('selectedEvents').innerHTML=ev.length?ev.map(x=>`<div class="item"><span>${x.label}</span><span class="tag">${x.type==='leave'?'休假':x.type==='event'?'生活':'上班'}</span></div>`).join(''):'<div class="empty">這天還沒有紀錄</div>'}
+function renderToday(){let t=iso(today);$('todayDate').textContent=`${today.getFullYear()} 年 ${today.getMonth()+1} 月 ${today.getDate()} 日`;let k=eventsFor(t).filter(x=>x.work==='奇化加'&&x.type==='shift');$('todayK').textContent=dayOff('奇化加',t)?'休假':k.length?k.map(x=>x.label.replace('奇化加 ','')).join('、'):'尚未輸入班表';$('todayD').textContent=dayOff('遞酒分局',t)?'今日休假':'23:00－隔日 04:00';}
+function renderRecords(){let all=[...data.leaves.map(x=>({...x,label:`${x.date} · ${x.work} 休假`,kind:'leave'})),...data.shifts.map(x=>({...x,label:`${x.date} · 奇化加 ${x.start}－${x.end}`,kind:'shift'}))].sort((a,b)=>a.date.localeCompare(b.date));$('records').innerHTML=all.length?all.slice(-12).reverse().map(x=>`<div class="item"><span>${x.label}</span><button class="btn secondary small" onclick="removeRecord('${x.kind}','${x.date}','${x.work||''}')">刪除</button></div>`).join(''):'<div class="empty">尚未輸入班表或休假</div>'}
+function renderStats(){let prefix=`${viewYear}-${String(viewMonth+1).padStart(2,'0')}`;let k=data.shifts.filter(x=>x.date.startsWith(prefix)).reduce((s,x)=>s+duration(x.start,x.end),0);let d=0;for(let i=1;i<=new Date(viewYear,viewMonth+1,0).getDate();i++){let date=`${prefix}-${String(i).padStart(2,'0')}`;if(dShift(date))d+=5}
+$('stats').innerHTML=`<div class="todaylist"><div class="job"><b>奇化加</b><small>${k.toFixed(1)} 小時（已輸入班次）</small></div><div class="job"><b>遞酒分局</b><small>${d} 小時（固定班別扣休假）</small></div></div><p class="muted">總計 ${(k+d).toFixed(1)} 小時。請先輸入完整班表，統計才會完整。</p>`}
+function duration(a,b){let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),m=bh*60+bm-(ah*60+am);if(m<0)m+=1440;return m/60}
+function selectDay(d){selected=d;render()}
+function moveMonth(n){viewMonth+=n;if(viewMonth<0){viewMonth=11;viewYear--}if(viewMonth>11){viewMonth=0;viewYear++}render()}
+function addLeave(){let date=$('leaveDate').value,work=$('work').value;if(!date)return alert('請選擇休假日期');data.leaves=data.leaves.filter(x=>!(x.date===date&&x.work===work));data.leaves.push({date,work});selected=date;save();alert('休假已登記')}
+function addShift(){let date=$('shiftDate').value,start=$('shiftStart').value,end=$('shiftEnd').value;if(!date||!start||!end)return alert('請填寫日期與時間');if(dayOff('奇化加',date))return alert('這天已登記奇化加休假，請先確認是否要移除休假');data.shifts=data.shifts.filter(x=>x.date!==date);data.shifts.push({date,start,end});selected=date;save();alert('奇化加班次已新增')}
+function removeRecord(kind,date,work){if(!confirm('確定刪除此紀錄？'))return;if(kind==='leave')data.leaves=data.leaves.filter(x=>!(x.date===date&&x.work===work));else data.shifts=data.shifts.filter(x=>x.date!==date);save()}
+function openEvent(){ $('eventDate').value=selected;$('eventDialog').showModal()}
+function saveEvent(){let date=$('eventDate').value,name=$('eventName').value.trim();if(!date||!name)return alert('請填寫日期與名稱');data.events.push({date,name,start:$('eventStart').value,end:$('eventEnd').value});selected=date;eventDialog.close();save()}
+function previewPhoto(e){let f=e.target.files[0];if(!f)return;let img=$('photoPreview');img.src=URL.createObjectURL(f);img.style.display='block'}
+function showView(name,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('view-'+name).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+function setTheme(name){let t=themes[name];Object.entries(t).forEach(([k,v])=>{if(k!=='label')document.documentElement.style.setProperty('--'+k,v)});$('themeLabel').textContent=t.label;localStorage.setItem('gzcal-theme',name)}
+function customTheme(){document.documentElement.style.setProperty('--bg',$('customBg').value);document.documentElement.style.setProperty('--accent',$('customAccent').value);$('themeLabel').textContent='GZ Original';localStorage.setItem('gzcal-theme','custom')}
+function init(){let saved=localStorage.getItem('gzcal-theme');if(themes[saved])setTheme(saved);$('leaveDate').value=iso(today);$('shiftDate').value=iso(today);renderLeavePicker();render()}
+init();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+</script>
+</body></html>

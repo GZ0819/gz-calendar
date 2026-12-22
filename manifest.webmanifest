@@ -1,0 +1,9 @@
+{
+  "name": "GZ Calendar",
+  "short_name": "GZ Calendar",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#171522",
+  "theme_color": "#302a43",
+  "lang": "zh-TW"
+}
