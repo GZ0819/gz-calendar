@@ -48,10 +48,10 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 
 <section class="section view" id="view-input">
  <div class="sectionhead"><h2>班表與休假</h2></div>
- <div class="field"><label>選擇要管理的工作</label><select id="work" onchange="renderLeavePicker()"><option value="奇化加">奇化加（休假表辨識：黃冠中）</option><option value="遞酒分局">遞酒分局（休假表辨識：Jimmy）</option></select></div>
+ <div class="field"><label>選擇要管理的工作</label><select id="work" onchange="renderLeavePicker()"><option value="奇化加">奇化加</option><option value="遞酒分局">遞酒分局</option></select></div>
  <div class="section" style="padding:12px;margin:12px 0;background:#ffffff08">
-  <div class="sectionhead"><h2>12 月測試匯入資料</h2><span class="tag">人工核對完成</span></div>
-  <p class="muted">依你確認的 115 年 12 月奇化加月輪休表及 12/21～12/27 週排班表整理。這是測試匯入，不代表照片 OCR 已接通。</p>
+  <div class="sectionhead"><h2>奇化加｜已確認班表資料</h2><span class="tag">可重複匯入</span></div>
+  <p class="muted">依已核對的 2026 年 12 月班表整理。</p>
   <div class="item"><b>休假 10 天</b><span>12/2、5、8、11、14、17、20、22、29、31</span></div>
   <div class="item"><b>12/21（一）</b><span>12:00–16:30、17:30–21:00</span></div>
   <div class="item"><b>12/22（二）</b><span>休假</span></div>
@@ -60,10 +60,27 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
   <button class="btn" onclick="importDec2026TestData()">匯入已確認的 12 月測試資料</button>
   <p class="muted" style="margin-bottom:0">按下後才會寫入這台手機的行事曆；重複匯入會自動略過相同紀錄。</p>
  </div>
- <div class="field"><label>休假表照片（依工作辨識指定姓名）</label><input type="file" id="leavePhoto" accept="image/*" onchange="previewLeavePhoto(event)"></div>
- <div class="muted" id="recognitionTarget">奇化加：只擷取姓名「黃冠中」對應的休假日期。</div>
- <img id="leavePhotoPreview" style="display:none;width:100%;border-radius:14px;margin-top:8px" alt="休假表照片預覽">
- <div class="notice">照片辨識引擎尚待接入。正式辨識時，奇化加只匹配「黃冠中」，遞酒分局只匹配「Jimmy」；匯入前會先讓你核對日期，不會直接寫入。</div>
+ <div class="section" style="padding:12px;margin:12px 0;background:#ffffff08">
+  <div class="sectionhead"><h2>遞酒分局｜已確認休假</h2><span class="tag">可重複匯入</span></div>
+  <p class="muted">依已核對的 2026 年 12 月休假表整理。其他日期維持 23:00－隔日 04:00。</p>
+  <div class="item"><b>休假 8 天</b><span>12/1、2、11、12、17、22、23、28</span></div>
+  <button class="btn" onclick="importDec2026JimmyLeave()">匯入已確認的 12 月休假</button>
+  <p class="muted" style="margin-bottom:0">只新增遞酒分局休假，不會更動奇化加班表；已存在的相同休假會自動略過。</p>
+ </div>
+ <div class="section" style="padding:12px;margin-top:14px;background:#ffffff08">
+  <div class="sectionhead"><h2>班表照片匯入</h2><span class="tag">手機本機處理</span></div>
+  <p class="muted">選擇目前管理的工作，再上傳整份公司班表。照片會在此裝置進行文字辨識；辨識結果需核對後才會匯入。</p>
+  <div class="field"><label>照片類型</label><select id="ocrType"><option value="leave">月休／休假表</option><option value="weekly">每週實際班表（奇化加）</option></select></div>
+  <div class="field"><label>選擇班表照片</label><input type="file" id="ocrPhoto" accept="image/*" capture="environment"></div>
+  <button class="btn" id="ocrButton" onclick="runLocalOCR()">開始辨識照片</button>
+  <p class="muted" id="ocrStatus" aria-live="polite">首次使用需載入辨識模型，請保持網路連線；之後模型會盡量由瀏覽器快取。</p>
+  <div id="ocrProgress" class="muted"></div>
+  <div id="ocrReview" style="display:none;margin-top:12px">
+   <div class="field"><label>辨識到的日期（可自行修改）</label><div id="ocrDateChoices" class="list"></div></div>
+   <button class="btn" onclick="importOCRDates()">確認並匯入勾選資料</button>
+   <p class="muted">所有辨識結果都可手動修改日期與時間。奇化加同日兩段班別會合併為一段顯示，例如 12:00–16:30、17:30–21:00 會顯示為 12:00–21:00；匯入前請逐筆核對。</p>
+  </div>
+ </div>
  <div class="section" style="padding:12px;margin-top:14px;background:#ffffff06">
   <div class="sectionhead"><h2>點選日期管理休假</h2><span class="tag">點一下休假・再點取消</span></div>
   <div class="monthnav"><button class="btn secondary small" onclick="leaveMonth(-1)">‹</button><strong id="leaveMonthTitle"></strong><button class="btn secondary small" onclick="leaveMonth(1)">›</button></div>
@@ -74,9 +91,7 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
  <div class="field" style="margin-top:20px"><label>奇化加每週班表：手動新增一筆班次</label><input type="date" id="shiftDate"></div>
  <div class="row"><div class="field"><label>上班</label><input type="time" id="shiftStart" value="11:00"></div><div class="field"><label>下班</label><input type="time" id="shiftEnd" value="21:00"></div></div>
  <button class="btn" onclick="addShift()">＋ 新增奇化加班次</button>
- <div class="notice">照片匯入區目前先提供選檔與預覽；真正的 OCR 辨識引擎尚未接入。辨識完成前不會自動寫入班表。</div>
- <div class="field"><label>上傳班表照片（目前預覽功能）</label><input type="file" id="photo" accept="image/*" onchange="previewPhoto(event)"></div>
- <img id="photoPreview" style="display:none;width:100%;border-radius:14px;margin-top:8px" alt="班表照片預覽">
+ 
  <div id="records" class="list" style="margin-top:14px"></div>
 </section>
 
@@ -95,6 +110,13 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 <section class="section view" id="view-stats">
  <div class="sectionhead"><h2>工時統計</h2></div><p class="muted">依目前已輸入的班次計算；遞酒分局依固定 23:00－04:00 排班並扣除休假。</p>
  <div id="stats"></div>
+ <div class="section" style="padding:12px;margin-top:14px;background:#ffffff08">
+  <div class="sectionhead"><h2>資料備份與還原</h2><span class="tag">保存在此裝置</span></div>
+  <p class="muted">定期下載備份檔，換手機或清除瀏覽器資料前，請先備份。</p>
+  <div class="row"><button class="btn" onclick="exportBackup()">下載備份</button><button class="btn secondary" onclick="document.getElementById('restoreFile').click()">還原備份</button></div>
+  <input id="restoreFile" type="file" accept="application/json,.json" style="display:none" onchange="restoreBackup(event)">
+  <p class="muted" id="backupStatus"></p>
+ </div>
 </section>
 </div>
 <nav class="tabs">
@@ -111,11 +133,12 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 <div class="row"><div class="field"><label>開始</label><input type="time" id="eventStart"></div><div class="field"><label>結束</label><input type="time" id="eventEnd"></div></div>
 <button class="btn" onclick="saveEvent()">儲存行程</button>
 </dialog>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const today=new Date(); let viewYear=today.getFullYear(),viewMonth=today.getMonth(),selected=iso(today);
 let leaveYear=today.getFullYear(),leaveMonthNum=today.getMonth();
-let data=JSON.parse(localStorage.getItem('gzcal-data')||'{"leaves":[],"shifts":[],"events":[]}');
+let data;try{data=JSON.parse(localStorage.getItem('gzcal-data')||'{"leaves":[],"shifts":[],"events":[]}')}catch(e){data={leaves:[],shifts:[],events:[]}};data.leaves??=[];data.shifts??=[];data.events??=[];
 const themes={
  cat:{bg:'#171522',panel:'#262238',panel2:'#342d49',ink:'#f7f1ff',muted:'#bdb2ce',accent:'#c8a7ef',label:'Cat Mode'},
  svt:{bg:'#101b31',panel:'#1b2c49',panel2:'#29466e',ink:'#f4f6ff',muted:'#aabbd6',accent:'#e9a9ce',label:'SEVENTEEN Mode'},
@@ -128,18 +151,19 @@ function dayOff(work,date){return data.leaves.some(x=>x.work===work&&x.date===da
 function dShift(date){return !dayOff('遞酒分局',date)}
 function eventsFor(date){
  let a=[];
- data.shifts.filter(x=>x.date===date).forEach(x=>a.push({type:'shift',work:'奇化加',label:`奇化加 ${x.start}－${x.end}`,time:x.start}));
+ const shifts=data.shifts.filter(x=>x.date===date).slice().sort((x,y)=>x.start.localeCompare(y.start));
+ if(shifts.length){
+  // Keep the original shift records for accurate work-hour totals, but show split shifts as one span.
+  const start=shifts[0].start, end=shifts[shifts.length-1].end;
+  a.push({type:'shift',work:'奇化加',label:`奇化加 ${start}－${end}`,time:start});
+ }
  if(dShift(date))a.push({type:'shift',work:'遞酒分局',label:'遞酒分局 23:00－隔日 04:00',time:'23:00'});
  data.leaves.filter(x=>x.date===date).forEach(x=>a.push({type:'leave',work:x.work,label:`${x.work} 休假`}));
  data.events.filter(x=>x.date===date).forEach(x=>a.push({type:'event',label:x.name+(x.start?' '+x.start:'')}));
  return a;
 }
 
-function renderLeavePicker(){
- const work=$('work').value;
- $('recognitionTarget').textContent=work==='奇化加'?'奇化加：只擷取姓名「黃冠中」對應的休假日期。':'遞酒分局：只擷取姓名「Jimmy」對應的休假日期。';
- renderLeaveCalendar();
-}
+function renderLeavePicker(){ renderLeaveCalendar(); }
 function renderLeaveCalendar(){
  const work=$('work').value,first=new Date(leaveYear,leaveMonthNum,1),start=new Date(leaveYear,leaveMonthNum,1-first.getDay());
  $('leaveMonthTitle').textContent=`${leaveYear} 年 ${leaveMonthNum+1} 月`;
@@ -194,16 +218,140 @@ function importDec2026TestData(){
  shifts.forEach(x=>{if(!data.shifts.some(y=>y.date===x.date&&y.start===x.start&&y.end===x.end)){data.shifts.push(x);addedShifts++}});
  selected='2026-12-21';viewYear=2026;viewMonth=11;leaveYear=2026;leaveMonthNum=11;save();alert(`匯入完成！新增休假 ${addedLeaves} 天、班次 ${addedShifts} 段。`);
 }
+function importDec2026JimmyLeave(){
+ const leaveDays=[1,2,11,12,17,22,23,28];
+ let added=0,existing=0;
+ leaveDays.forEach(day=>{const date=`2026-12-${String(day).padStart(2,'0')}`;if(data.leaves.some(x=>x.work==='遞酒分局'&&x.date===date)){existing++;}else{data.leaves.push({date,work:'遞酒分局'});added++;}});
+ selected='2026-12-23';viewYear=2026;viewMonth=11;leaveYear=2026;leaveMonthNum=11;$('work').value='遞酒分局';save();alert(`遞酒分局休假匯入完成！新增 ${added} 天，原本已存在 ${existing} 天。`);
+}
 function addLeave(){let date=$('leaveDate').value,work=$('work').value;if(!date)return alert('請選擇休假日期');data.leaves=data.leaves.filter(x=>!(x.date===date&&x.work===work));data.leaves.push({date,work});selected=date;save();alert('休假已登記')}
-function addShift(){let date=$('shiftDate').value,start=$('shiftStart').value,end=$('shiftEnd').value;if(!date||!start||!end)return alert('請填寫日期與時間');if(dayOff('奇化加',date))return alert('這天已登記奇化加休假，請先確認是否要移除休假');data.shifts=data.shifts.filter(x=>x.date!==date);data.shifts.push({date,start,end});selected=date;save();alert('奇化加班次已新增')}
+function addShift(){let date=$('shiftDate').value,start=$('shiftStart').value,end=$('shiftEnd').value;if(!date||!start||!end)return alert('請填寫日期與時間');if(dayOff('奇化加',date))return alert('這天已登記奇化加休假，請先確認是否要移除休假');if(data.shifts.some(x=>x.date===date&&x.start===start&&x.end===end))return alert('相同班次已存在');data.shifts.push({date,start,end});selected=date;save();alert('奇化加班次已新增')}
 function removeRecord(kind,date,work){if(!confirm('確定刪除此紀錄？'))return;if(kind==='leave')data.leaves=data.leaves.filter(x=>!(x.date===date&&x.work===work));else data.shifts=data.shifts.filter(x=>x.date!==date);save()}
 function openEvent(){ $('eventDate').value=selected;$('eventDialog').showModal()}
 function saveEvent(){let date=$('eventDate').value,name=$('eventName').value.trim();if(!date||!name)return alert('請填寫日期與名稱');data.events.push({date,name,start:$('eventStart').value,end:$('eventEnd').value});selected=date;eventDialog.close();save()}
 function previewPhoto(e){let f=e.target.files[0];if(!f)return;let img=$('photoPreview');img.src=URL.createObjectURL(f);img.style.display='block'}
 function showView(name,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('view-'+name).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
 function setTheme(name){let t=themes[name];Object.entries(t).forEach(([k,v])=>{if(k!=='label')document.documentElement.style.setProperty('--'+k,v)});$('themeLabel').textContent=t.label;localStorage.setItem('gzcal-theme',name)}
-function customTheme(){document.documentElement.style.setProperty('--bg',$('customBg').value);document.documentElement.style.setProperty('--accent',$('customAccent').value);$('themeLabel').textContent='GZ Original';localStorage.setItem('gzcal-theme','custom')}
-function init(){let saved=localStorage.getItem('gzcal-theme');if(themes[saved])setTheme(saved);$('leaveDate').value=iso(today);$('shiftDate').value=iso(today);renderLeavePicker();render()}
+function customTheme(){const c={bg:$('customBg').value,accent:$('customAccent').value};document.documentElement.style.setProperty('--bg',c.bg);document.documentElement.style.setProperty('--accent',c.accent);$('themeLabel').textContent='GZ Original';localStorage.setItem('gzcal-custom-theme',JSON.stringify(c));localStorage.setItem('gzcal-theme','custom')}
+
+let ocrWorker=null,ocrPending=[];
+function normalizeDateText(text){
+ const found=new Set();
+ const patterns=[/(20\d{2})[年\/.\-](\d{1,2})[月\/.\-](\d{1,2})/g,/(\d{1,2})[月\/.](\d{1,2})(?:日)?/g];
+ let m; while((m=patterns[0].exec(text))){let y=+m[1],mo=+m[2],d=+m[3];if(mo>=1&&mo<=12&&d>=1&&d<=31)found.add(`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`)}
+ // Month/day-only tokens use the currently viewed month as the year/month context.
+ while((m=patterns[1].exec(text))){let mo=+m[1],d=+m[2];if(mo>=1&&mo<=12&&d>=1&&d<=31)found.add(`${viewYear}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`)}
+ return [...found].sort();
+}
+function imageToCanvas(file){
+ return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(url);resolve(c)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('無法讀取照片'))};img.src=url;});
+}
+function groupedPositions(values, gap=2){
+ const out=[];for(const v of values){if(!out.length||v-out[out.length-1][out[out.length-1].length-1]>gap)out.push([v]);else out[out.length-1].push(v)}
+ return out.map(a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length));
+}
+function findGridLines(canvas){
+ const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true}),px=ctx.getImageData(0,0,w,h).data;
+ const row=new Int32Array(h),col=new Int32Array(w);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(px[i]<115&&px[i+1]<115&&px[i+2]<115){row[y]++;col[x]++}}
+ const ys=groupedPositions([...row.keys()].filter(y=>row[y]>w*.52),2);
+ const xs=groupedPositions([...col.keys()].filter(x=>col[x]>h*.10),2);
+ return {ys,xs};
+}
+async function locatePersonalRow(worker,canvas,work){
+ const wanted=work==='奇化加'?'黃冠中':'Jimmy',lines=findGridLines(canvas);
+ const labelBounds=[0,...lines.xs.slice(0,3)];
+ for(let r=0;r<lines.ys.length-1;r++){
+  const top=lines.ys[r],bottom=lines.ys[r+1],height=bottom-top;
+  if(height<12||height>100)continue;
+  for(let c=0;c<labelBounds.length-1;c++){
+   const x1=labelBounds[c],x2=labelBounds[c+1];if(x2-x1<25||x2-x1>260)continue;
+   const variants=[[-2,2],[-1,2],[1,2],[0,3],[1,1]];
+   for(const [py1,py2] of variants){
+    const sy=Math.max(0,top+py1),ey=Math.min(canvas.height,bottom+py2);if(ey<=sy)continue;
+    const crop=document.createElement('canvas');crop.width=(x2-x1+2)*8;crop.height=(ey-sy)*8;
+    const cc=crop.getContext('2d');cc.imageSmoothingEnabled=true;cc.imageSmoothingQuality='high';
+    cc.drawImage(canvas,Math.max(0,x1-1),sy,x2-x1+2,ey-sy,0,0,crop.width,crop.height);
+    await worker.setParameters({tessedit_pageseg_mode:'7'});
+    const result=await worker.recognize(crop),label=(result.data.text||'').replace(/\s/g,'');
+    const normalized=label.replace(/[UuIl|1]/g,'J');
+    const matched=wanted==='Jimmy'?(label.includes('Jimmy')||/J.?immy/i.test(normalized)||/4\/?J.?immy/i.test(normalized)):label.includes(wanted);
+    if(matched){
+     const dateStart=lines.xs.findIndex(x=>x>=x2-2);if(dateStart<0)continue;
+     const bounds=lines.xs.slice(dateStart,dateStart+32);
+     if(bounds.length===32){await worker.setParameters({tessedit_pageseg_mode:'8',tessedit_char_whitelist:'休'});return {top,bottom,bounds}}
+    }
+   }
+  }
+ }
+ await worker.setParameters({tessedit_pageseg_mode:'8',tessedit_char_whitelist:'休'});return null;
+}
+async function recognizeRestCell(worker,canvas,x1,x2,y1,y2){
+ await worker.setParameters({tessedit_pageseg_mode:'8',tessedit_char_whitelist:'休'});
+ const scale=6,sx=x1+1,sy=y1+1,sw=Math.max(8,x2-x1-2),sh=Math.max(8,y2-y1+1);
+ const crop=document.createElement('canvas');crop.width=sw*scale;crop.height=sh*scale;
+ const c=crop.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.drawImage(canvas,sx,sy,sw,sh,0,0,crop.width,crop.height);
+ const pixels=c.getImageData(0,0,crop.width,crop.height),d=pixels.data;
+ for(let i=0;i<d.length;i+=4){const gray=(d[i]+d[i+1]+d[i+2])/3;const v=gray<155?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+ c.putImageData(pixels,0,0);
+ const r=await worker.recognize(crop);return (r.data.text||'').replace(/\s/g,'').includes('休');
+}
+async function runLocalOCR(){
+ const file=$('ocrPhoto').files?.[0];if(!file){alert('請先選擇班表照片');return}
+ if(!window.Tesseract){$('ocrStatus').textContent='辨識元件載入失敗，請確認網路後重新整理再試。';return}
+ const btn=$('ocrButton');btn.disabled=true;$('ocrReview').style.display='none';$('ocrStatus').textContent='正在載入本機辨識模型…';
+ try{
+  if(!ocrWorker){ocrWorker=await Tesseract.createWorker('chi_tra+eng',1,{logger:m=>{if(m.status){$('ocrStatus').textContent=m.status==='recognizing text'?'正在辨識表格…':`辨識準備中：${m.status}`;if(m.progress!=null)$('ocrProgress').textContent=`${Math.round(m.progress*100)}%`}}});}
+  const type=$('ocrType').value,work=$('work').value;
+  if(type==='weekly'&&work==='奇化加'){
+   const result=await ocrWorker.recognize(file),text=result.data.text||'';
+   const raw=[...text.matchAll(/(\d{1,2})[:：](\d{2})\s*[-~～－至到]\s*(\d{1,2})[:：](\d{2})/g)].map(m=>({start:`${String(+m[1]).padStart(2,'0')}:${m[2]}`,end:`${String(+m[3]).padStart(2,'0')}:${m[4]}`}));
+   if(!raw.length){$('ocrStatus').textContent='照片文字已讀取，但未能可靠擷取班次。請使用手動班次輸入，避免匯入錯誤時間。';return}
+   // 奇化加同一天的兩段班別以「第一段開始～第二段結束」呈現；辨識結果仍可手動修改。
+   const times=[];
+   for(let i=0;i<raw.length;i+=2){
+    const first=raw[i],second=raw[i+1];
+    const end=second?second.end:first.end;
+    times.push({start:first.start,end:end==='21:99'?'21:00':end});
+   }
+   $('ocrDateChoices').innerHTML=times.map((t,i)=>`<div class="item" style="display:block"><label class="muted">上班日期（可修改）</label><input type="date" value="${selected}" data-ocr-shift-date="${i}"><div class="row"><div><label class="muted">上班時間（可修改）</label><input type="time" value="${t.start}" data-ocr-start="${i}"></div><div><label class="muted">下班時間（可修改）</label><input type="time" value="${t.end}" data-ocr-end="${i}"></div></div><small class="muted">同日兩段班別會合併顯示為一段；請確認中間休息時間不需另外記錄。</small></div>`).join('');
+   $('ocrReview').style.display='block';$('ocrStatus').textContent=`讀取到 ${times.length} 筆可能的每日班別（已將相鄰兩段班別合併）。請逐筆修改日期及時間，確認後再匯入。`;return;
+  }
+  const canvas=await imageToCanvas(file),grid=await locatePersonalRow(ocrWorker,canvas,work);
+  if(!grid){$('ocrStatus').textContent='無法自動定位個人資料列或日期欄位。請上傳完整、正向、清晰的月休表；辨識失敗時不會猜測或匯入資料。';return}
+  const year=viewYear,month=viewMonth+1,dates=[];let done=0;
+  for(let day=1;day<=31;day++){
+   const x1=grid.bounds[day-1],x2=grid.bounds[day],isRest=await recognizeRestCell(ocrWorker,canvas,x1,x2,grid.top,grid.bottom);done++;
+   $('ocrProgress').textContent=`正在逐格辨識 ${done}/31`;
+   const maxDay=new Date(year,month,0).getDate();if(isRest&&day<=maxDay)dates.push(`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`);
+  }
+  if(!dates.length){$('ocrStatus').textContent='已定位資料列，但沒有足夠可信的休假標記。請人工點選休假日期，避免錯誤匯入。';return}
+  $('ocrDateChoices').innerHTML=Array.from({length:new Date(year,month,0).getDate()},(_,i)=>{const day=i+1,d=`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`,checked=dates.includes(d);return `<label class="item" style="justify-content:flex-start"><input type="checkbox" ${checked?'checked':''} data-ocr-date="${d}" style="width:auto;margin-right:8px">${month}/${day}</label>`}).join('');
+  $('ocrReview').style.display='block';$('ocrStatus').textContent=`逐格辨識完成，找到 ${dates.length} 個可能休假日。請核對勾選結果後再匯入。`;
+ }catch(err){$('ocrStatus').textContent='辨識失敗：'+(err?.message||'請稍後重試')}
+ finally{btn.disabled=false;$('ocrProgress').textContent=''}
+}
+function importOCRDates(){
+ const work=$('work').value;let added=0;
+ if($('ocrType').value==='weekly'&&work==='奇化加'){
+  const cards=[...document.querySelectorAll('[data-ocr-shift-date]')];
+  cards.forEach(el=>{const i=el.dataset.ocrShiftDate,date=el.value,start=document.querySelector(`[data-ocr-start="${i}"]`).value,end=document.querySelector(`[data-ocr-end="${i}"]`).value;if(date&&start&&end&&!data.shifts.some(x=>x.date===date&&x.start===start&&x.end===end)){data.shifts.push({date,start,end});added++}});
+ }else{
+  const dates=[...document.querySelectorAll('[data-ocr-date]:checked')].map(x=>x.dataset.ocrDate);if(!dates.length){alert('請至少勾選一個日期');return}
+  dates.forEach(date=>{if(!data.leaves.some(x=>x.work===work&&x.date===date)){data.leaves.push({work,date});added++}});selected=dates[0];viewYear=+selected.slice(0,4);viewMonth=+selected.slice(5,7)-1;
+ }
+ save();$('ocrStatus').textContent=`已匯入 ${added} 筆資料；重複資料已略過。`;$('ocrReview').style.display='none';
+}
+function exportBackup(){
+ const payload={app:'GZ Calendar',version:6,exportedAt:new Date().toISOString(),data};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`GZ-Calendar-backup-${iso(new Date())}.json`;a.click();URL.revokeObjectURL(url);$('backupStatus').textContent='備份檔已下載。請保存在安全的位置。';
+}
+function restoreBackup(e){
+ const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);const incoming=obj.data||obj;if(!Array.isArray(incoming.leaves)||!Array.isArray(incoming.shifts)||!Array.isArray(incoming.events))throw new Error('備份格式不正確');if(!confirm('還原會以備份內容取代目前資料，確定繼續嗎？建議先下載目前備份。'))return;data=incoming;localStorage.setItem('gzcal-data',JSON.stringify(data));render();$('backupStatus').textContent='資料還原成功。';}catch(err){alert('無法還原：'+err.message)}finally{e.target.value=''}};reader.readAsText(file);
+}
+
+function init(){let saved=localStorage.getItem('gzcal-theme');if(themes[saved])setTheme(saved);else if(saved==='custom'){try{const c=JSON.parse(localStorage.getItem('gzcal-custom-theme')||'{}');if(c.bg)document.documentElement.style.setProperty('--bg',c.bg);if(c.accent)document.documentElement.style.setProperty('--accent',c.accent);$('themeLabel').textContent='GZ Original'}catch(e){}}$('shiftDate').value=iso(today);renderLeavePicker();render()}
 init();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 </script>
