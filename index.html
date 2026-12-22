@@ -103,6 +103,7 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 <script>
 const $=id=>document.getElementById(id);
 const today=new Date(); let viewYear=today.getFullYear(),viewMonth=today.getMonth(),selected=iso(today);
+let leaveYear=today.getFullYear(),leaveMonthNum=today.getMonth();
 let data=JSON.parse(localStorage.getItem('gzcal-data')||'{"leaves":[],"shifts":[],"events":[]}');
 const themes={
  cat:{bg:'#171522',panel:'#262238',panel2:'#342d49',ink:'#f7f1ff',muted:'#bdb2ce',accent:'#c8a7ef',label:'Cat Mode'},
