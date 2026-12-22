@@ -49,6 +49,17 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 <section class="section view" id="view-input">
  <div class="sectionhead"><h2>班表與休假</h2></div>
  <div class="field"><label>選擇要管理的工作</label><select id="work" onchange="renderLeavePicker()"><option value="奇化加">奇化加（休假表辨識：黃冠中）</option><option value="遞酒分局">遞酒分局（休假表辨識：Jimmy）</option></select></div>
+ <div class="section" style="padding:12px;margin:12px 0;background:#ffffff08">
+  <div class="sectionhead"><h2>12 月測試匯入資料</h2><span class="tag">人工核對完成</span></div>
+  <p class="muted">依你確認的 115 年 12 月奇化加月輪休表及 12/21～12/27 週排班表整理。這是測試匯入，不代表照片 OCR 已接通。</p>
+  <div class="item"><b>休假 10 天</b><span>12/2、5、8、11、14、17、20、22、29、31</span></div>
+  <div class="item"><b>12/21（一）</b><span>12:00–16:30、17:30–21:00</span></div>
+  <div class="item"><b>12/22（二）</b><span>休假</span></div>
+  <div class="item"><b>12/23–24</b><span>11:30–15:00、16:30–21:00</span></div>
+  <div class="item"><b>12/25–27</b><span>12:00–16:00、17:00–21:00</span></div>
+  <button class="btn" onclick="importDec2026TestData()">匯入已確認的 12 月測試資料</button>
+  <p class="muted" style="margin-bottom:0">按下後才會寫入這台手機的行事曆；重複匯入會自動略過相同紀錄。</p>
+ </div>
  <div class="field"><label>休假表照片（依工作辨識指定姓名）</label><input type="file" id="leavePhoto" accept="image/*" onchange="previewLeavePhoto(event)"></div>
  <div class="muted" id="recognitionTarget">奇化加：只擷取姓名「黃冠中」對應的休假日期。</div>
  <img id="leavePhotoPreview" style="display:none;width:100%;border-radius:14px;margin-top:8px" alt="休假表照片預覽">
@@ -168,6 +179,21 @@ $('stats').innerHTML=`<div class="todaylist"><div class="job"><b>奇化加</b><s
 function duration(a,b){let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),m=bh*60+bm-(ah*60+am);if(m<0)m+=1440;return m/60}
 function selectDay(d){selected=d;render()}
 function moveMonth(n){viewMonth+=n;if(viewMonth<0){viewMonth=11;viewYear--}if(viewMonth>11){viewMonth=0;viewYear++}render()}
+function importDec2026TestData(){
+ const leaveDays=[2,5,8,11,14,17,20,22,29,31];
+ const shifts=[
+  {date:'2026-12-21',start:'12:00',end:'16:30'},{date:'2026-12-21',start:'17:30',end:'21:00'},
+  {date:'2026-12-23',start:'11:30',end:'15:00'},{date:'2026-12-23',start:'16:30',end:'21:00'},
+  {date:'2026-12-24',start:'11:30',end:'15:00'},{date:'2026-12-24',start:'16:30',end:'21:00'},
+  {date:'2026-12-25',start:'12:00',end:'16:00'},{date:'2026-12-25',start:'17:00',end:'21:00'},
+  {date:'2026-12-26',start:'12:00',end:'16:00'},{date:'2026-12-26',start:'17:00',end:'21:00'},
+  {date:'2026-12-27',start:'12:00',end:'16:00'},{date:'2026-12-27',start:'17:00',end:'21:00'}
+ ];
+ let addedLeaves=0,addedShifts=0;
+ leaveDays.forEach(day=>{const date=`2026-12-${String(day).padStart(2,'0')}`;if(!data.leaves.some(x=>x.work==='奇化加'&&x.date===date)){data.leaves.push({date,work:'奇化加'});addedLeaves++}});
+ shifts.forEach(x=>{if(!data.shifts.some(y=>y.date===x.date&&y.start===x.start&&y.end===x.end)){data.shifts.push(x);addedShifts++}});
+ selected='2026-12-21';viewYear=2026;viewMonth=11;leaveYear=2026;leaveMonthNum=11;save();alert(`匯入完成！新增休假 ${addedLeaves} 天、班次 ${addedShifts} 段。`);
+}
 function addLeave(){let date=$('leaveDate').value,work=$('work').value;if(!date)return alert('請選擇休假日期');data.leaves=data.leaves.filter(x=>!(x.date===date&&x.work===work));data.leaves.push({date,work});selected=date;save();alert('休假已登記')}
 function addShift(){let date=$('shiftDate').value,start=$('shiftStart').value,end=$('shiftEnd').value;if(!date||!start||!end)return alert('請填寫日期與時間');if(dayOff('奇化加',date))return alert('這天已登記奇化加休假，請先確認是否要移除休假');data.shifts=data.shifts.filter(x=>x.date!==date);data.shifts.push({date,start,end});selected=date;save();alert('奇化加班次已新增')}
 function removeRecord(kind,date,work){if(!confirm('確定刪除此紀錄？'))return;if(kind==='leave')data.leaves=data.leaves.filter(x=>!(x.date===date&&x.work===work));else data.shifts=data.shifts.filter(x=>x.date!==date);save()}
