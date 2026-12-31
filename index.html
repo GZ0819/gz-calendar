@@ -274,9 +274,19 @@ function groupedPositions(values, gap=2){
 function findGridLines(canvas){
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true}),px=ctx.getImageData(0,0,w,h).data;
  const row=new Int32Array(h),col=new Int32Array(w);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(px[i]<115&&px[i+1]<115&&px[i+2]<115){row[y]++;col[x]++}}
- const ys=groupedPositions([...row.keys()].filter(y=>row[y]>w*.52),2);
- const xs=groupedPositions([...col.keys()].filter(x=>col[x]>h*.10),2);
+ // 使用較寬鬆的亮度門檻，避免淺灰格線、拍照反光或壓縮後的線條完全漏掉。
+ // 同時計入灰階線條，不再要求 RGB 三色都低於 115。
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4,lum=.299*px[i]+.587*px[i+1]+.114*px[i+2];
+  if(lum<220){row[y]++;col[x]++}
+ }
+ let ys=groupedPositions([...row.keys()].filter(y=>row[y]>w*.38),3);
+ let xs=groupedPositions([...col.keys()].filter(x=>col[x]>h*.065),3);
+ // 若照片底色較深或格線較淡，放寬一次門檻；仍需足夠連續的線條才採用。
+ if(ys.length<3||xs.length<10){
+  ys=groupedPositions([...row.keys()].filter(y=>row[y]>w*.25),3);
+  xs=groupedPositions([...col.keys()].filter(x=>col[x]>h*.035),3);
+ }
  return {ys,xs};
 }
 async function locatePersonalRow(worker,canvas,work){
