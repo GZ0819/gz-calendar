@@ -19,7 +19,7 @@
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input,select,textarea{width:100%;background:#171522;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;font-size:14px}input[type=file]{padding:8px}input[type=color]{height:44px;padding:4px}
 .list{display:grid;gap:8px}.item{padding:11px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff10;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}.muted{color:var(--muted);font-size:12px}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#ffffff12;color:var(--muted)}.tabs{position:fixed;bottom:0;left:0;right:0;background:#171522ee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:7px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:4}.tabs button{background:transparent;border:0;color:var(--muted);font-size:11px;padding:7px 10px;border-radius:12px}.tabs button.active{background:var(--panel2);color:var(--ink)}
 .view{display:none}.view.active{display:block}.themegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.theme{border:1px solid var(--line);border-radius:15px;padding:12px;background:#ffffff08;text-align:left;color:var(--ink);cursor:pointer}.swatch{height:28px;border-radius:9px;margin-bottom:8px}.theme strong{font-size:13px}.theme small{display:block;color:var(--muted);margin-top:3px}
-.notice{background:#6b4b22;color:#ffe4bd;border-radius:12px;padding:11px;font-size:12px;line-height:1.55;margin-top:10px}
+.notice{background:#6b4b22;color:#ffe4bd;border-radius:12px;padding:11px;font-size:12px;line-height:1.55;margin-top:10px}\n.fold{margin:12px 0;border:1px solid var(--line);border-radius:17px;background:#ffffff05;overflow:hidden}.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 13px;cursor:pointer;font-weight:750;font-size:15px}.fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:"＋";font-size:18px;color:var(--accent2);font-weight:500}.fold[open]>summary::after{content:"－"}.foldbody{padding:0 12px 12px}
 .empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
 dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);width:min(92vw,440px);padding:18px}dialog::backdrop{background:#0009}.close{float:right;background:transparent;color:var(--ink);border:0;font-size:20px}
 @media(min-width:600px){.app{padding-top:28px}.day{min-height:78px}}
@@ -49,7 +49,8 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 <section class="section view" id="view-input">
  <div class="sectionhead"><h2>班表與休假</h2></div>
  <div class="field"><label>選擇要管理的工作</label><select id="work" onchange="renderLeavePicker()"><option value="奇化加">奇化加</option><option value="遞酒分局">遞酒分局</option></select></div>
- <div class="section" style="padding:12px;margin:12px 0;background:#ffffff08">
+ <details class="fold"><summary>奇化加｜已確認班表資料</summary><div class="foldbody">
+  <div class="section" style="padding:12px;margin:12px 0;background:#ffffff08">
   <div class="sectionhead"><h2>奇化加｜已確認班表資料</h2><span class="tag">可重複匯入</span></div>
   <p class="muted">依已核對的 2026 年 12 月班表整理。</p>
   <div class="item"><b>休假 10 天</b><span>12/2、5、8、11、14、17、20、22、29、31</span></div>
@@ -60,18 +61,22 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
   <button class="btn" onclick="importDec2026TestData()">匯入已確認的 12 月測試資料</button>
   <p class="muted" style="margin-bottom:0">按下後才會寫入這台手機的行事曆；重複匯入會自動略過相同紀錄。</p>
  </div>
- <div class="section" style="padding:12px;margin:12px 0;background:#ffffff08">
+ </div></details>
+  <details class="fold"><summary>遞酒分局｜已確認休假</summary><div class="foldbody">
+  <div class="section" style="padding:12px;margin:12px 0;background:#ffffff08">
   <div class="sectionhead"><h2>遞酒分局｜已確認休假</h2><span class="tag">可重複匯入</span></div>
   <p class="muted">依已核對的 2026 年 12 月休假表整理。其他日期維持 23:00－隔日 04:00。</p>
   <div class="item"><b>休假 8 天</b><span>12/1、2、11、12、17、22、23、28</span></div>
   <button class="btn" onclick="importDec2026JimmyLeave()">匯入已確認的 12 月休假</button>
   <p class="muted" style="margin-bottom:0">只新增遞酒分局休假，不會更動奇化加班表；已存在的相同休假會自動略過。</p>
  </div>
- <div class="section" style="padding:12px;margin-top:14px;background:#ffffff08">
+ </div></details>
+  <details class="fold"><summary>班表照片匯入</summary><div class="foldbody">
+  <div class="section" style="padding:12px;margin-top:14px;background:#ffffff08">
   <div class="sectionhead"><h2>班表照片匯入</h2><span class="tag">手機本機處理</span></div>
   <p class="muted">選擇目前管理的工作，再上傳整份公司班表。照片會在此裝置進行文字辨識；辨識結果需核對後才會匯入。</p>
   <div class="field"><label>照片類型</label><select id="ocrType"><option value="leave">月休／休假表</option><option value="weekly">每週實際班表（奇化加）</option></select></div>
-  <div class="field"><label>選擇班表照片</label><input type="file" id="ocrPhoto" accept="image/*" capture="environment"></div>
+  <div class="field"><label>選擇班表照片</label><input type="file" id="ocrPhoto" accept="image/*"></div>
   <button class="btn" id="ocrButton" onclick="runLocalOCR()">開始辨識照片</button>
   <p class="muted" id="ocrStatus" aria-live="polite">首次使用需載入辨識模型，請保持網路連線；之後模型會盡量由瀏覽器快取。</p>
   <div id="ocrProgress" class="muted"></div>
@@ -81,14 +86,17 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
    <p class="muted">所有辨識結果都可手動修改日期與時間。奇化加同日兩段班別會合併為一段顯示，例如 12:00–16:30、17:30–21:00 會顯示為 12:00–21:00；匯入前請逐筆核對。</p>
   </div>
  </div>
- <div class="section" style="padding:12px;margin-top:14px;background:#ffffff06">
+ </div></details>
+  <details class="fold"><summary>點選日期管理休假</summary><div class="foldbody">
+  <div class="section" style="padding:12px;margin-top:14px;background:#ffffff06">
   <div class="sectionhead"><h2>點選日期管理休假</h2><span class="tag">點一下休假・再點取消</span></div>
   <div class="monthnav"><button class="btn secondary small" onclick="leaveMonth(-1)">‹</button><strong id="leaveMonthTitle"></strong><button class="btn secondary small" onclick="leaveMonth(1)">›</button></div>
   <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
   <div class="calendar" id="leaveCalendar"></div>
   <p class="muted">選擇工作後，點日期一次即可標記休假；再次點同一天即可取消。綠色標記代表該工作休假。</p>
  </div>
- <div class="field" style="margin-top:20px"><label>奇化加每週班表：手動新增一筆班次</label><input type="date" id="shiftDate"></div>
+ </div></details>
+  <div class="field" style="margin-top:20px"><label>奇化加每週班表：手動新增一筆班次</label><input type="date" id="shiftDate"></div>
  <div class="row"><div class="field"><label>上班</label><input type="time" id="shiftStart" value="11:00"></div><div class="field"><label>下班</label><input type="time" id="shiftEnd" value="21:00"></div></div>
  <button class="btn" onclick="addShift()">＋ 新增奇化加班次</button>
  
