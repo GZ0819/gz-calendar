@@ -329,24 +329,23 @@ async function recognizeRestCell(worker,canvas,x1,x2,y1,y2){
  const r=await worker.recognize(crop);return (r.data.text||'').replace(/\s/g,'').includes('休');
 }
 function parseLeaveSummary(text){
- const flat=(text||'').replace(/\\s+/g,'').replace(/[，、；;]/g,',').replace(/[：]/g,':');
- const header=flat.match(/(\\d{2,4})年(\\d{1,2})月/);
- const countMatch=flat.match(/本月休(\\d{1,2})天:?/);
+ const flat=(text||'').replace(/\s+/g,'').replace(/[，、；;]/g,',').replace(/[：]/g,':');
+ const header=flat.match(/(\d{2,4})年(\d{1,2})月/);
+ const countMatch=flat.match(/本月休(\d{1,2})天:?/);
  if(!header||!countMatch)return {error:'找不到表格標題年月，或找不到「本月休 N 天」摘要欄位。請確認照片有拍到上方標題與摘要。'};
  let year=Number(header[1]),month=Number(header[2]),expected=Number(countMatch[1]);
  if(year<1911)year+=1911;
  if(month<1||month>12||expected<1||expected>31)return {error:'摘要中的年月或休假天數辨識不合理，請重新拍攝清晰照片。'};
  const tail=flat.slice(countMatch.index+countMatch[0].length);
- const pairs=[...tail.matchAll(/(\\d{1,2})\\s*[/／]\\s*(\\d{1,2})/g)].map(m=>({month:Number(m[1]),day:Number(m[2])}));
- const maxDay=new Date(year,month,0).getDate();
- const dates=[];
+ const pairs=[...tail.matchAll(/(\d{1,2})\s*[/／]\s*(\d{1,2})/g)].map(m=>({month:Number(m[1]),day:Number(m[2])}));
+ const maxDay=new Date(year,month,0).getDate(),dates=[];
  for(const p of pairs){
   if(p.month!==month||p.day<1||p.day>maxDay)continue;
-  const d=\x60\x24{year}-\x24{String(month).padStart(2,'0')}-\x24{String(p.day).padStart(2,'0')}\x60;
+  const d=year+'-'+String(month).padStart(2,'0')+'-'+String(p.day).padStart(2,'0');
   if(!dates.includes(d))dates.push(d);
   if(dates.length===expected)break;
  }
- if(dates.length!==expected)return {error:\x60摘要顯示休假 \x24{expected} 天，但只辨識到 \x24{dates.length} 個有效日期。請確認照片上方摘要完整清晰，不會自動猜日期。\x60};
+ if(dates.length!==expected)return {error:'摘要顯示休假 '+expected+' 天，但只辨識到 '+dates.length+' 個有效日期。請確認照片上方摘要完整清晰，不會自動猜日期。'};
  return {year,month,expected,dates};
 }
 async function runLocalOCR(){
@@ -356,18 +355,18 @@ async function runLocalOCR(){
  try{
   if(!ocrWorker){ocrWorker=await Tesseract.createWorker('chi_tra+eng',1,{logger:m=>{if(m.status){$('ocrStatus').textContent=m.status==='recognizing text'?'正在辨識表格…':`辨識準備中：${m.status}`;if(m.progress!=null)$('ocrProgress').textContent=`${Math.round(m.progress*100)}%`}}});}
   const type=$('ocrType').value,work=$('work').value;
-  // 奇化加月休表改讀頁面上方「本月休 N 天」摘要，不再依賴表格格線或姓名列定位。
+  // 奇化加月休表只讀上方「本月休 N 天」摘要，不再依賴姓名列或表格格線。
   if(type==='leave'&&work==='奇化加'){
    $('ocrStatus').textContent='正在讀取月休表上方摘要…';
    const result=await ocrWorker.recognize(file),parsed=parseLeaveSummary(result.data.text||'');
    if(parsed.error){$('ocrStatus').textContent=parsed.error;return}
    const {year,month,expected,dates}=parsed;
    $('ocrDateChoices').innerHTML=Array.from({length:new Date(year,month,0).getDate()},(_,i)=>{
-    const day=i+1,d=\x60\x24{year}-\x24{String(month).padStart(2,'0')}-\x24{String(day).padStart(2,'0')}\x60,checked=dates.includes(d);
-    return \x60<label class="item" style="justify-content:flex-start"><input type="checkbox" \x24{checked?'checked':''} data-ocr-date="\x24{d}" style="width:auto;margin-right:8px">\x24{month}/\x24{day}</label>\x60;
+    const day=i+1,d=year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'),checked=dates.includes(d);
+    return '<label class="item" style="justify-content:flex-start"><input type="checkbox" '+(checked?'checked':'')+' data-ocr-date="'+d+'" style="width:auto;margin-right:8px">'+month+'/'+day+'</label>';
    }).join('');
    $('ocrReview').style.display='block';
-   $('ocrStatus').textContent=\x60已從「本月休 \x24{expected} 天」摘要讀取到 \x24{dates.length} 個日期（\x24{year}/\x24{String(month).padStart(2,'0')}）。請核對勾選結果後再匯入。\x60;
+   $('ocrStatus').textContent='已從「本月休 '+expected+' 天」摘要讀取到 '+dates.length+' 個日期（'+year+'/'+String(month).padStart(2,'0')+'）。請核對勾選結果後再匯入。';
    return;
   }
   if(type==='weekly'&&work==='奇化加'){
