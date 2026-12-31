@@ -101,7 +101,7 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
  <div class="row"><div class="field"><label>上班</label><input type="time" id="shiftStart" value="11:00"></div><div class="field"><label>下班</label><input type="time" id="shiftEnd" value="21:00"></div></div>
  <button class="btn" onclick="addShift()">＋ 新增奇化加班次</button>
  
- <div id="records" class="list" style="margin-top:14px"></div>
+ <details class="fold" style="margin-top:14px"><summary>已輸入紀錄（最近 12 筆）</summary><div class="foldbody"><div id="records" class="list"></div></div></details>
 </section>
 
 <section class="section view" id="view-themes">
