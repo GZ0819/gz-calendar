@@ -345,20 +345,20 @@ function parseLeaveSummary(text){
  const flat=(text||'').replace(/\s+/g,'').replace(/[，、；;]/g,',').replace(/[：]/g,':');
  const header=flat.match(/(\d{2,4})年(\d{1,2})月/);
  const countMatch=flat.match(/本月休(\d{1,2})天:?/);
- if(!header||!countMatch)return {error:'找不到表格標題年月，或找不到「本月休 N 天」摘要欄位。請確認照片有拍到上方標題與摘要。'};
+ if(!header||!countMatch)return {error:'無法清楚讀取表格年月或「本月休 N 天」摘要，本次沒有匯入任何資料。'};
  let year=Number(header[1]),month=Number(header[2]),expected=Number(countMatch[1]);
  if(year<1911)year+=1911;
- if(month<1||month>12||expected<1||expected>31)return {error:'摘要中的年月或休假天數辨識不合理，請重新拍攝清晰照片。'};
+ if(month<1||month>12||expected<1||expected>31)return {error:'辨識到的年月或休假天數不合理，本次沒有匯入任何資料。'};
  const tail=flat.slice(countMatch.index+countMatch[0].length);
  const pairs=[...tail.matchAll(/(\d{1,2})\s*[/／]\s*(\d{1,2})/g)].map(m=>({month:Number(m[1]),day:Number(m[2])}));
+ if(pairs.length!==expected)return {error:'摘要寫休 '+expected+' 天，但讀到 '+pairs.length+' 個日期項目；為避免漏匯或錯匯，本次整批取消。'};
  const maxDay=new Date(year,month,0).getDate(),dates=[];
- for(const p of pairs){
-  if(p.month!==month||p.day<1||p.day>maxDay)continue;
-  const d=year+'-'+String(month).padStart(2,'0')+'-'+String(p.day).padStart(2,'0');
-  if(!dates.includes(d))dates.push(d);
-  if(dates.length===expected)break;
+ for(const item of pairs){
+  if(item.month!==month||item.day<1||item.day>maxDay)return {error:'日期與標題月份不一致或超出當月日期範圍，本次整批取消。'};
+  const date=year+'-'+String(month).padStart(2,'0')+'-'+String(item.day).padStart(2,'0');
+  if(dates.includes(date))return {error:'日期清單出現重複項目，本次整批取消。'};
+  dates.push(date);
  }
- if(dates.length!==expected)return {error:'摘要顯示休假 '+expected+' 天，但只辨識到 '+dates.length+' 個有效日期。請確認照片上方摘要完整清晰，不會自動猜日期。'};
  return {year,month,expected,dates};
 }
 async function runLocalOCR(){
@@ -381,21 +381,36 @@ async function runLocalOCR(){
   }});}
 
   const type=$('ocrType').value,work=$('work').value;
-  // 奇化加月休表只讀上方「本月休 N 天」摘要，不再依賴姓名列或表格格線。
+  // 奇化加月休表以摘要為唯一資料來源，雙模式辨識一致且天數校驗通過後自動匯入。
   if(type==='leave'&&work==='奇化加'){
    $('ocrStatus').textContent='正在準備月休摘要照片…';
    lastOcrProgress=0;$('ocrProgress').textContent='0%';
    const summaryCanvas=await prepareLeaveSummaryCanvas(file);
-   $('ocrStatus').textContent='正在辨識月休摘要…';
-   const result=await ocrWorker.recognize(summaryCanvas),parsed=parseLeaveSummary(result.data.text||'');
-   if(parsed.error){$('ocrStatus').textContent=parsed.error;return}
-   const {year,month,expected,dates}=parsed;
-   $('ocrDateChoices').innerHTML=Array.from({length:new Date(year,month,0).getDate()},(_,i)=>{
-    const day=i+1,d=year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'),checked=dates.includes(d);
-    return '<label class="item" style="justify-content:flex-start"><input type="checkbox" '+(checked?'checked':'')+' data-ocr-date="'+d+'" style="width:auto;margin-right:8px">'+month+'/'+day+'</label>';
-   }).join('');
-   $('ocrReview').style.display='block';
-   $('ocrStatus').textContent='已從「本月休 '+expected+' 天」摘要讀取到 '+dates.length+' 個日期（'+year+'/'+String(month).padStart(2,'0')+'）。請核對勾選結果後再匯入。';
+   await ocrWorker.setParameters({tessedit_pageseg_mode:'6'});
+   $('ocrStatus').textContent='正在辨識月休摘要（第 1 次）…';
+   const firstResult=await ocrWorker.recognize(summaryCanvas);
+   const first=parseLeaveSummary(firstResult.data.text||'');
+   if(first.error){$('ocrStatus').textContent=first.error;return}
+   await ocrWorker.setParameters({tessedit_pageseg_mode:'11'});
+   $('ocrStatus').textContent='正在交叉檢查日期清單（第 2 次）…';
+   const secondResult=await ocrWorker.recognize(summaryCanvas);
+   const second=parseLeaveSummary(secondResult.data.text||'');
+   if(second.error){$('ocrStatus').textContent='第二次辨識未能完整讀取摘要；為避免錯誤，本次沒有匯入任何資料。請使用清晰、完整的摘要照片重試。';return}
+   const same=first.year===second.year&&first.month===second.month&&first.expected===second.expected&&first.dates.join('|')===second.dates.join('|');
+   if(!same){$('ocrStatus').textContent='兩次獨立辨識的日期清單不一致；為避免漏匯或錯匯，本次整批取消，沒有寫入任何資料。';return}
+   const {year,month,expected,dates}=first,monthPrefix=year+'-'+String(month).padStart(2,'0')+'-';
+   // 僅更新 OCR 自動匯入的紀錄；保留使用者手動標記的休假。
+   data.leaves=data.leaves.filter(x=>!(x.work==='奇化加'&&x.source==='ocr-summary'&&x.date.startsWith(monthPrefix)));
+   let added=0,alreadyManual=0;
+   dates.forEach(date=>{
+    if(data.leaves.some(x=>x.work==='奇化加'&&x.date===date)){alreadyManual++;return}
+    data.leaves.push({work:'奇化加',date,source:'ocr-summary'});added++;
+   });
+   selected=dates[0]||selected;viewYear=year;viewMonth=month-1;leaveYear=year;leaveMonthNum=month-1;
+   save();
+   $('ocrReview').style.display='none';
+   $('ocrStatus').textContent='自動匯入完成：'+year+'/'+String(month).padStart(2,'0')+' 休假 '+expected+' 天；新增 '+added+' 天'+(alreadyManual?'，已有手動紀錄 '+alreadyManual+' 天':'')+'。雙重辨識與天數檢查均通過。';
+   $('ocrProgress').textContent='完成';
    return;
   }
   if(type==='weekly'&&work==='奇化加'){
