@@ -1,4 +1,4 @@
-const CACHE = 'gz-calendar-v6';
+const CACHE = 'gz-calendar-v7';
 const ASSETS = [
   './',
   './index.html',
